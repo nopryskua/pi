@@ -602,3 +602,47 @@ claude --version
 This should be enough to install.
 
 Then you'll be prompted to login.
+
+# Home Assist
+
+```bash
+sudo mkdir -p /opt/homeassistant/config
+cd /opt/homeassistant
+sudo vim /opt/homeassistant/compose.yaml
+```
+
+```yaml
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Europe/Lisbon
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+
+  matter-server:
+    container_name: matter-server
+    image: ghcr.io/matter-js/matterjs-server:stable
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: Europe/Lisbon
+      LISTEN_ADDRESS: "127.0.0.1"
+    volumes:
+      - ./matter-data:/data
+```
+
+``` bash
+cd /opt/homeassistant && docker compose up -d
+```
+
+```bash
+sudo ufw allow from 192.168.1.0/24 to any port 8123 proto tcp
+sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp
+sudo ufw allow in on eth0 from fe80::/10 to any port 5353 proto udp
+sudo ufw status verbose
+```
