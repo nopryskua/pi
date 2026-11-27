@@ -333,6 +333,8 @@ pactl set-sink-volume @DEFAULT_SINK@ 100%
 
 # Raspotify
 
+Note: Deprecated and I deleted it
+
 Install
 
 ```bash
@@ -372,6 +374,55 @@ Check status
 
 ```bash
 systemctl --user status raspotify.service
+```
+
+Delete
+
+```bash
+sudo systemctl stop raspotify
+sudo systemctl disable raspotify
+
+systemctl --user stop raspotify.service
+systemctl --user disable raspotify.service
+
+rm -f ~/.config/systemd/user/raspotify.service
+systemctl --user daemon-reload
+
+sudo apt purge raspotify
+
+sudo rm -f /etc/apt/sources.list.d/raspotify.list
+sudo rm -f /usr/share/keyrings/raspotify_key.asc
+
+sudo rm -rf /etc/raspotify
+sudo rm -rf /var/cache/raspotify
+sudo rm -rf /var/lib/raspotify
+sudo rm -f /etc/default/raspotify
+sudo rm -f /etc/systemd/system/raspotify.service
+sudo rm -rf /etc/systemd/system/raspotify.service.d
+sudo rm -f /lib/systemd/system/raspotify.service
+
+sudo systemctl daemon-reload
+
+sudo ufw delete allow from 192.168.1.0/24 to any port 65444 proto tcp
+
+sudo ufw delete allow from 192.168.1.0/24 to any port 5353 proto udp
+
+sudo apt update
+sudo dpkg --configure -a
+sudo apt --fix-broken install
+sudo apt autoremove --purge
+sudo apt clean
+sudo apt upgrade
+
+sudo sed -i '/deb-systemd-invoke stop raspotify.service/s/$/ || true/' \
+  /var/lib/dpkg/info/raspotify.prerm
+
+sudo dpkg --force-remove-reinstreq --purge raspotify
+
+sudo rm -f /usr/bin/librespot
+sudo rm -f /lib/systemd/system/raspotify-crash-report-generator.service
+sudo rm -f /usr/lib/systemd/system/raspotify-crash-report-generator.service
+sudo systemctl daemon-reload
 ```
 
 # AdGuard
