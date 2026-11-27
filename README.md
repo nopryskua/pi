@@ -8,6 +8,8 @@ sudo ./once
 
 # Plex
 
+Note: Deprecated
+
 ```bash
 curl https://downloads.plex.tv/plex-keys/PlexSign.key | sudo apt-key add -
 echo deb https://downloads.plex.tv/repo/deb public main | sudo tee /etc/apt/sources.list.d/plexmediaserver.list
@@ -42,6 +44,33 @@ And to cron in a script
 ```
 crontab -e
 */10 * * * * /home/nestor/.refresh_plex.sh
+```
+
+Note: I patched with
+
+```bash
+sudo rm -f /etc/apt/sources.list.d/plexmediaserver.list
+
+sudo apt update
+sudo apt install -y curl gnupg2
+
+sudo mkdir -p /etc/apt/keyrings
+
+curl -fsSL https://downloads.plex.tv/plex-keys/PlexSign.v2.key \
+  | sudo gpg --yes --dearmor \
+  -o /etc/apt/keyrings/plexmediaserver.v2.gpg
+
+sudo chmod 644 /etc/apt/keyrings/plexmediaserver.v2.gpg
+
+echo "deb [signed-by=/etc/apt/keyrings/plexmediaserver.v2.gpg] https://repo.plex.tv/deb/ public main" \
+  | sudo tee /etc/apt/sources.list.d/plex.list
+
+sudo apt update
+sudo apt install --only-upgrade plexmediaserver
+
+sudo systemctl restart plexmediaserver
+
+sudo systemctl status plexmediaserver
 ```
 
 # Transmission
