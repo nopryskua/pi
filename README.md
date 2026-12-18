@@ -646,3 +646,42 @@ sudo ufw allow from 192.168.1.0/24 to any port 5353 proto udp
 sudo ufw allow in on eth0 from fe80::/10 to any port 5353 proto udp
 sudo ufw status verbose
 ```
+
+# Codex
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+sudo apt install bubblewrap
+```
+
+## Back up Home Assistant to Backblaze B2
+
+The `homeassistant-backup.sh` script creates a dated archive of the complete `/opt/homeassistant` directory, including hidden files, the Compose file, Home Assistant configuration and state, and Matter server data. It briefly stops running Compose services while making the archive so the data is consistent. It uses the Home Assistant container image to read files with container-only permissions, without changing their permissions on the host. It uploads the archive to `b2:nestor-backup-random/home-assist/`, then keeps the three newest archives created by this script and permanently deletes older matching archives from B2.
+
+Install the script as the `nestor` user from the root of this repository:
+
+```bash
+mkdir -p ~/.local/bin ~/.local/state
+cp homeassistant-backup.sh ~/.local/bin/homeassistant-backup
+chmod 700 ~/.local/bin/homeassistant-backup
+```
+
+Run it once manually and confirm that the upload completes:
+
+```bash
+~/.local/bin/homeassistant-backup
+```
+
+Then edit the `nestor` user's crontab:
+
+```bash
+crontab -e
+```
+
+Add this line to run the backup daily at 03:15:
+
+```cron
+15 3 * * * /home/nestor/.local/bin/homeassistant-backup >> /home/nestor/.local/state/homeassistant-backup.log 2>&1
+```
+
+The script uses the `rclone` executable at `/usr/bin/rclone` and its configured `b2` remote, so the cron job must run as the same user that has working rclone credentials and Docker access. Backups contain Home Assistant secrets and integration state; protect access to the Backblaze bucket and retain the Home Assistant encryption/recovery details separately if you use encrypted backups.
