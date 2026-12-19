@@ -654,6 +654,13 @@ curl -fsSL https://chatgpt.com/codex/install.sh | sh
 sudo apt install bubblewrap
 ```
 
+Added to `~/.codex/config` full access and configured manually IOS ChatGPT app to codex on PI control.
+
+```bash
+sandbox_mode = "danger-full-access"
+approval_policy = "never"
+```
+
 ## Back up Home Assistant to Backblaze B2
 
 The `homeassistant-backup.sh` script creates a dated archive of the complete `/opt/homeassistant` directory, including hidden files, the Compose file, Home Assistant configuration and state, and Matter server data. It briefly stops running Compose services while making the archive so the data is consistent. It uses the Home Assistant container image to read files with container-only permissions, without changing their permissions on the host. It uploads the archive to `b2:nestor-backup-random/home-assist/`, then keeps the three newest archives created by this script and permanently deletes older matching archives from B2.
