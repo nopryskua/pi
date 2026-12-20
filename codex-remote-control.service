@@ -1,0 +1,28 @@
+
+[Unit]
+Description=Codex Remote Control Daemon
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+
+# Run Codex as the regular user, not root.
+User=nestor
+Environment=HOME=/home/nestor
+Environment=CODEX_HOME=/home/nestor/.codex
+WorkingDirectory=/home/nestor
+
+# Start Codex's own managed daemon.
+ExecStart=/home/nestor/.codex/packages/standalone/current/codex remote-control start
+
+# Gracefully stop it during shutdown.
+ExecStop=/home/nestor/.codex/packages/standalone/current/codex remote-control stop
+
+RemainAfterExit=yes
+TimeoutStartSec=120
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target
+
